@@ -22,8 +22,22 @@ A virtual terminal console inside Discord.
 
 ## 🧹 Automated Maintenance
 
-The bot performs several background cleanup tasks every 24 hours:
-- **Cache Pruning:** Deletes old SPC/WPC images and temporary radar downloads.
+### Cache Eviction
+The bot implements **TTL-based cache eviction** via a daily cleanup task that runs at **03:00 UTC**:
+- **Default TTL:** 7 days (configurable via function parameter or environment)
+- **Scope:** Removes files in the `cache/` directory older than the TTL
+- **Logging:** Reports files deleted and disk space freed on each cleanup cycle
+- **Disk Protection:** Prevents unbounded cache directory growth during long deployments
+
+### Log Rotation
+Operational logs are automatically rotated via `config/logrotate.conf`:
+- **Trigger:** Size-based (50 MB per file)
+- **Retention:** 12 files (preserves 90+ days of history)
+- **Compression:** gzip -9 (aggressive compression for long-term archival)
+- **No Data Loss:** All logs compressed and retained; none are deleted
+
+### Additional Cleanup
+The bot also performs other background cleanup tasks:
 - **DB Retention:** Enforces a **365-day rolling retention** for the `events.db` archive and prunes ephemeral state from `bot_state.db`.
 - **Photo Cleanup:** Deletes cached DAT damage photos older than 30 days.
 

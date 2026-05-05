@@ -39,6 +39,15 @@ SPCBot is configured via a `.env` file in the project root. Below is a comprehen
 | `SYNCTHING_API_KEY` | Local Syncthing API key for `events.db` sync. | (empty) |
 | `SYNCTHING_FOLDER_ID` | Syncthing folder ID for `events.db`. | `spcbot-events` |
 
+## 🧹 Cache Management
+
+The bot automatically cleans up cached files to prevent disk space exhaustion:
+- **Cleanup Task:** Runs daily at 03:00 UTC
+- **Default TTL:** 7 days (files older than this are removed)
+- **Scope:** All files in `CACHE_DIR` except the SQLite databases
+
+To customize the cache TTL, modify the `DEFAULT_TTL_SECONDS` constant in `utils/cache_utils.py` (currently `7 * 24 * 3600` seconds).
+
 ## 🧪 Science & Thresholds
 
 | Variable | Description | Default |
@@ -53,3 +62,13 @@ SPCBot is configured via a `.env` file in the project root. Below is a comprehen
 |---|---|---|
 | `LOG_LEVEL` | Logging verbosity (`DEBUG`, `INFO`, `ERROR`). | `INFO` |
 | `PYTHONUNBUFFERED` | Ensures logs stream immediately in Docker. | `1` |
+
+## 📜 Log Rotation
+
+The bot automatically rotates operational logs to prevent unbounded disk usage:
+- **Trigger:** Size-based (50 MB per file)
+- **Retention:** 12 rotated files (preserves 90+ days of operational history)
+- **Compression:** gzip with maximum compression (-9) for archival
+- **Configuration:** Managed via `config/logrotate.conf`
+
+On systemd-based Linux installations, logrotate is integrated into the deployment workflow. Docker containers manage logs via the standard container logging driver. To customize rotation settings, edit `config/logrotate.conf` and reinstall with `sudo ./deploy.sh`.
