@@ -4,10 +4,12 @@ SPCBot supports a robust Active/Standby failover pair to ensure near-100% uptime
 
 ## 🏗️ Architecture
 
-The failover system uses **Upstash Redis** as a distributed lock manager (Lease Store). No direct network connection or HTTP tunnel is required between the two nodes.
+The failover mechanism uses **Upstash Redis** as a distributed lock manager (Lease Store). **No direct network connection or HTTP tunnel is required between the two nodes for failover to work.**
 
 - **Primary Node:** Holds the Upstash lease, runs all polling loops, and posts to Discord.
 - **Standby Node:** Heartbeats to Upstash. If the lease is available or expired, it promotes itself to Primary.
+
+**Note on Syncthing:** The optional Syncthing component (for replicating `events.db` across nodes) *does* establish direct peer-to-peer connections between the two nodes. This is separate from the failover mechanism and only needed if you want the Standby to have the current events archive when it promotes. Failover itself works with Upstash Redis alone.
 
 ## 🗳️ Leader Election Logic
 
