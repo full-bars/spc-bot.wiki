@@ -37,6 +37,7 @@ SPCBot uses Discord Slash Commands for all user interactions. Commands are organ
 | `/wxnext` | NCAR WxNext2 AI convective hazard forecasts. | None |
 | `/scp` | NIU/Gensini Supercell Composite Parameter maps. | `fresh` |
 | `/wpc` | WPC Excessive Rainfall Outlooks. | None |
+| `/fronts` | WPC Surface Fronts analysis (auto-posts to Weather Chat on change). | None |
 | `/download` | Request raw Level 2 Radar data from NOAA S3. | `site`, `time`, `count` |
 | `/status` | View real-time bot health and connectivity. | None |
 | `/taskmgr` | Monitor background loops (Owner-only). | None |

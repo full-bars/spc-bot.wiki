@@ -27,3 +27,10 @@ The **Supercell Composite Parameter (SCP)** maps are generated twice daily based
 The **Weather Prediction Center (WPC)** Excessive Rainfall Outlooks (ERO) for Days 1–3.
 - **On-Demand (`/wpc`):** Retrieves the latest flash flood probability graphics.
 - **Automated Monitoring:** The bot tracks ERO updates and can be configured to post High-Risk ERO events automatically.
+
+## 🌡️ WPC Surface Fronts Analysis
+
+The **Weather Prediction Center (WPC)** Surface Fronts analysis map shows the latest synoptic surface analysis.
+- **On-Demand (`/fronts`):** Retrieves the most recent 3-hourly analysis cycle (00/03/06/09/12/15/18/21Z) from WPC.
+- **Auto-Discovery:** The bot dynamically detects the latest analysis by checking the Last-Modified header of available cycle images.
+- **Automated Posting:** Posts automatically to the Weather Chat channel every 15 minutes when the image changes (SHA-256 dedup).
