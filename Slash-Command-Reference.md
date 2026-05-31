@@ -15,8 +15,10 @@ SPCBot uses Discord Slash Commands for all user interactions. Commands are organ
 | Command | Description | Parameters |
 |---|---|---|
 | `/watches` | List all currently active SPC Tornado and Severe Tstorm watches. | None |
+| `/ww` | Alias for /watches — show all currently active SPC watches. | None |
 | `/recenttornadoes` | List the most recent confirmed tornado events. | None |
 | `/sigtor` | Show significant (EF2+) tornado events from the archive. | None |
+| `/archive` | Search the tornado environmental forensics archive. | `radar`, `date` |
 
 ## 📊 Analysis & Analytics
 | Command | Description | Parameters |
@@ -35,11 +37,20 @@ SPCBot uses Discord Slash Commands for all user interactions. Commands are organ
 |---|---|---|
 | `/csu` | CSU-MLP Machine Learning forecasts. | `product` |
 | `/wxnext` | NCAR WxNext2 AI convective hazard forecasts. | None |
+| `/wxsummary` | Project WxEye weather briefing (SPC Day 1 risk, WAI, top state, field activity). | None |
 | `/scp` | NIU/Gensini Supercell Composite Parameter maps. | `fresh` |
 | `/wpc` | WPC Excessive Rainfall Outlooks. | None |
 | `/fronts` | WPC Surface Fronts analysis (auto-posts to Weather Chat on change). | None |
 | `/download` | Request raw Level 2 Radar data from NOAA S3. | `site`, `time`, `count` |
+| `/downloaderstatus` | Check AWS downloader and S3 latency. | None |
 | `/status` | View real-time bot health and connectivity. | None |
 | `/taskmgr` | Monitor background loops (Owner-only). | None |
 | `/logs` | View a live-streaming console log (Owner-only). | None |
 | `/failover` | Manually trigger a node role swap (Owner-only). | `force_hostname` |
+
+## ⚠️ Warning Routing
+| Command | Description | Parameters |
+|---|---|---|
+| `/enablewarnings` | Route a warning type (TOR/SVR/FFW/SPS) to a specific channel (requires Manage Server). | Interactive |
+| `/disablewarnings` | Stop posting a warning type and revert to default routing (requires Manage Server). | Interactive |
+| `/displaysetup` | Show the current warning channel routing configuration. | None |
