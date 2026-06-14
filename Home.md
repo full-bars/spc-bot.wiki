@@ -34,3 +34,5 @@ Learn how to install SPCBot via Docker or systemd, configure your environment, a
 ### [Reference](Reference)
 - **[Slash Command Reference](Slash-Command-Reference)**: Complete guide to bot interactions.
 - **[Maintenance & Operations](Maintenance-&-Operations)**: Monitoring tools and admin commands.
+- **[Privacy Policy](PRIVACY_POLICY)**: Data collection and usage policies.
+- **[Terms of Service](TERMS_OF_SERVICE)**: Usage terms and limitations of liability.
