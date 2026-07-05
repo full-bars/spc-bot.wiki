@@ -43,6 +43,7 @@ SPCBot uses Discord Slash Commands for all user interactions. Commands are organ
 | `/fronts` | WPC Surface Fronts analysis (auto-posts to Weather Chat on change). | None |
 | `/download` | Request raw Level 2 Radar data from NOAA S3. | `site`, `time`, `count` |
 | `/downloaderstatus` | Check AWS downloader and S3 latency. | None |
+| `/radarhistory` | Generate an animated historical radar reflectivity loop for any location and time. | `location`, `date`, `time`, `timezone`, `frames`, `interval` |
 | `/status` | View real-time bot health and connectivity. | None |
 | `/taskmgr` | Monitor background loops (Owner-only). | None |
 | `/logs` | View a live-streaming console log (Owner-only). | None |

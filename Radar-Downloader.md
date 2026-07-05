@@ -24,3 +24,12 @@ The `/download` command allows users to retrieve raw radar data for post-event a
 
 - **Size Limits:** Operators can configure the maximum number of files per request in `.env` to prevent resource exhaustion.
 - **Permissioning:** Access to the downloader can be restricted to specific roles or channels via Discord's native integration settings.
+
+## 🎞️ Historical Radar Loops (`/radarhistory`)
+
+Generates an animated reflectivity GIF for any location and time, without needing to know a radar site code.
+- **Location Input:** Accepts city/state, zip code, or coordinates — geocoded via OSM Nominatim.
+- **Site Resolution:** Finds the nearest NEXRAD site via the R-tree spatial index.
+- **Time Handling:** Converts a local date/time and timezone to UTC automatically.
+- **Data Source:** Fetches IEM national composite N0Q reflectivity frames (`frames` × `interval` minutes, default 6 frames at 5-minute spacing, max 30 frames).
+- **Size Management:** Frames auto-scale down if the resulting GIF would exceed Discord's 25MB upload limit; temporary files are deleted after upload.

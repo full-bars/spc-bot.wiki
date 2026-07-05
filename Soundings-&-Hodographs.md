@@ -8,6 +8,7 @@ The `/sounding` command plots RAOB (weather balloon) and ACARS (aircraft) data u
 - **Location Support:** Accepts 3-letter site IDs (e.g., `OUN`), 4-letter ICAO codes (`KOUN`), or city names (`Norman, OK`).
 - **Data Sources:** Automatically tries **IEM**, **Wyoming**, and **GSL** (FSL) in a prioritized hierarchy with circuit-breaker logic.
 - **Interactive UI:** Users can select specific times (e.g., `00z`, `12z`) or recent special releases (e.g., `18z`, `20z`) via a dropdown menu.
+- **Fast Placeholder + Upgrade:** A minimal Skew-T (temperature, dewpoint, wind barbs) posts within ~1s via **MetPy** on the default thread executor. The message is then upgraded in place with the full SounderPy plot (~55s) once it's ready from the sounding worker pool, falling back gracefully if the fast plot fails.
 
 ## 🌪️ Watch-Triggered Soundings
 
@@ -21,6 +22,7 @@ The bot proactively monitors severe weather and automatically posts soundings:
 The `/hodograph` command generates a Vertical Wind Profile (VWP) hodograph for any of 200+ NEXRAD or TDWR radar sites.
 - **Real-time Surface Wind:** Automatically fetches the latest ASOS surface observation near the radar to provide an accurate surface-to-1km profile.
 - **Parameter Table:** Includes a comprehensive storm-parameter table (Bunkers motion, SRH, Shear) rendered alongside the plot.
+- **Location Names:** Displays the city/state alongside the site code (e.g. **KOAX (Omaha, NE)**), backed by a `RADAR_NAMES` mapping covering all 209 NEXRAD and TDWR sites.
 - **Library:** Uses the `vad-plotter` library (by Tim Supinie) for high-accuracy VWP binary parsing.
 
 ## 🔬 Scientific Stack
