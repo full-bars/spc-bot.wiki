@@ -26,6 +26,8 @@ Learn how to install SPCBot via Docker or systemd, configure your environment, a
 ### [Scientific Tools](Scientific-Tools)
 - **[Soundings & Hodographs](Soundings-&-Hodographs)**: Observed data plotting and auto-posting logic.
 - **[Forecast Models](Forecast-Models)**: CSU-MLP, NCAR WxNext2, and SCP graphics.
+- **[Radar Downloader](Radar-Downloader)**: Raw NEXRAD Level 2 downloads, historical loops, and live `/radar` GIF loops with mesocyclone/TVS rotation and PTDS detection.
+- **[Tropical Cyclone Auto-Posting](Tropical-Cyclone-Auto-Posting)**: NHC advisory/discussion/outlook auto-posting with thread-based full text.
 
 ### [Advanced Architecture](Advanced-Architecture)
 - **[High Availability & Failover](High-Availability-&-Failover)**: Primary/Standby logic and Upstash leases.

@@ -19,6 +19,8 @@ SPCBot is configured via a `.env` file in the project root. Below is a comprehen
 | `NWWS_SERVER` | NWWS-OI XMPP server address. | `nwws-oi.weather.gov` |
 | `WARNINGS_CHANNEL_ID` | Channel for TOR/SVR/FFW alerts. | (Required) |
 | `OUTLOOKS_CHANNEL_ID` | Channel for SPC outlook posts. | (Required) |
+| `TROPICAL_CHANNEL_ID` | Channel for NHC tropical cyclone products. | `DEV_CHANNEL_ID` → `HEALTH_CHANNEL_ID` → `SPC_CHANNEL_ID` |
+| `WEATHER_CHAT_CHANNEL_ID` | Channel for `/fronts` weather-chat auto-posts. | `SPC_CHANNEL_ID` |
 
 ## 🔄 High Availability (Failover)
 
