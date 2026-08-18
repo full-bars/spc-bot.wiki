@@ -19,7 +19,7 @@ The `cache/bot_state.db` file acts as the ultimate durability layer.
   - `image_hashes`: Change detection for SPC/WPC graphics.
   - `posted_mds` / `posted_watches`: Deduplication sets.
   - `posted_warnings`: Warning lifecycle tracking metadata.
-  - `bot_state`: Key/Value store for feature-specific state (CSU-MLP, NCAR).
+  - `bot_state`: Key/Value store for feature-specific state (CSU-MLP, NCAR, cached watch graphic paths keyed by watch number for cancellation embeds).
 
 ## 🌪️ Significant Events Archive (`events.db`)
 

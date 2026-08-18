@@ -33,3 +33,11 @@ When a warning expires or is cancelled:
 ## 🗺️ Automated Mapping
 
 Every warning post includes an **IEM Autoplot 208** map showing the warning polygon, affected counties, and a storm-relative radar snapshot.
+
+## 🌪️ Watch Cancellation Graphics
+
+The same "no dead air" philosophy applies to SPC Tornado and Severe Thunderstorm **Watches**, not just NWS warnings:
+- When a watch is issued (or upgraded during the backfill poll), the bot caches the SPC graphic's local path, keyed by watch number.
+- When that watch is cancelled or expires, the cancellation embed reuses the cached graphic instead of re-fetching it live — SPC frequently pulls or replaces the watch graphic shortly after the watch ends, making a live fetch at cancellation time unreliable.
+- If no graphic was ever successfully cached for that watch, the bot falls back to the original text-only cancellation message.
+- A watch cancelled ahead of its scheduled expiration is labeled "no longer active" and timestamped at the moment of cancellation; a watch that runs its full course is labeled "expired" with the original expiry time.
