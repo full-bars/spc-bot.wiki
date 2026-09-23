@@ -39,3 +39,33 @@ A runtime override is also supported via the `warning_channel:tropical` state ke
 
 - Posting failures (e.g. missing channel permissions) are logged clearly via `utils/discord_send.py`'s `safe_send()`/`safe_create_thread()` helpers rather than blending into generic exception noise.
 - A product is only marked as posted (deduplicated) after a **confirmed successful send** — a failed send due to a transient issue is retried on the next poll rather than being permanently skipped.
+
+---
+
+# Tropical Storm Tracker 🛰️
+
+In addition to auto-posting issued products, SPCBot can **track specific active cyclones** and post a status update every 30 minutes with forecast and satellite imagery.
+
+## Commands
+
+| Command | Description |
+|---|---|
+| `/nhc storm` | Track a cyclone. Leave `storm` blank to pick from a dropdown of all active storms, or type a name (`Polo`) / ID (`EP172026`) with autocomplete. Optionally choose the satellite product at track time via `satproduct`. |
+| `/nhc untrack` | Stop tracking a cyclone (dropdown of this channel's tracked storms, or autocomplete). |
+| `/nhc tracked` | List cyclones being tracked in this channel. |
+| `/nesdis` | Change the NESDIS/STAR satellite product for the channel's tracked storms (or a single storm with `storm`). |
+
+## How It Works
+
+- **Active storm discovery**: the bot parses the NHC cyclones page (`nhc.noaa.gov/cyclones`) for the structured storm list — name, type, advisory number, max winds, pressure, position, movement, and the storm's graphics/satellite URLs — cached for 5 minutes. This avoids deriving advisory identifiers from the storm number, which does not match NHC's actual PIL numbering.
+- **Forecast cone**: each update fetches the storm's NHC graphics page (`graphics_{basin}.shtml?cone`) and uses the full-resolution `coneimage` graphic (not the small thumbnail variants).
+- **NESDIS satellite**: each update fetches the STAR floater page for the storm and downloads the requested product's latest frame from `cdn.star.nesdis.noaa.gov/FLOATER/{stormid}/{product}/...`. The cone is always the primary embed image; the satellite frame is attached alongside.
+- **Satellite products**: `GEOCOLOR` (default), `AirMass`, `Sandwich`, `DayConvection`, `DayNightCloudMicroCombo`, `EXTENT3` (GLM lightning), and IR/visible bands `02`, `07`, `08`, `13`, `14`.
+- **Dedup**: each update posts once per advisory; the same advisory is not reposted on the next loop tick.
+- **Dissipation**: when a storm leaves the NHC active list, the bot posts a final notice and removes the subscription — but only when the NHC fetch was authoritative, so a temporary outage can't wipe subscriptions.
+
+## State & Routing
+
+- Subscriptions are stored **per channel per storm** as individual state keys (`tracked_storms:channel:{channel}:{storm}`) in Redis + SQLite, so they survive restarts and HA failover and updates are race-free across instances.
+- Updates are posted to the channel where `/nhc storm` was invoked (server text channels only).
+- `MANAGED_TASK_NAMES` registers the update loop with the bot's watchdog, so a stalled tracker is detected and restarted like other background loops.

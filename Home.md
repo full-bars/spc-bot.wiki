@@ -11,6 +11,7 @@
 - **Warning Lifecycle:** Real-time tracking of `SVR`, `TOR`, and `FFW` warnings including status updates (`CON`, `EXT`, `EXA`).
 - **Tornado Dashboard:** Automated damage survey detection, official DAT photo carousels, and local OSM track rendering.
 - **Scientific Analysis:** Automated RAOB/ACARS sounding plots, VWP hodographs, and CSU-MLP/WxNext2 AI forecasts.
+- **Tropical Storm Tracker:** Subscribe to active NHC cyclones for 30-minute updates with the 5-day forecast cone and NESDIS satellite imagery.
 - **High Availability:** Active/Standby failover with leader election and state synchronization.
 
 ## 📖 Wiki Sections
@@ -27,7 +28,7 @@ Learn how to install SPCBot via Docker or systemd, configure your environment, a
 - **[Soundings & Hodographs](Soundings-&-Hodographs)**: Observed data plotting and auto-posting logic.
 - **[Forecast Models](Forecast-Models)**: CSU-MLP, NCAR WxNext2, and SCP graphics.
 - **[Radar Downloader](Radar-Downloader)**: Raw NEXRAD Level 2 downloads, historical loops, and live `/radar` GIF loops with mesocyclone/TVS rotation and PTDS detection.
-- **[Tropical Cyclone Auto-Posting](Tropical-Cyclone-Auto-Posting)**: NHC advisory/discussion/outlook auto-posting with thread-based full text.
+- **[Tropical Cyclone Auto-Posting](Tropical-Cyclone-Auto-Posting)**: NHC advisory/discussion/outlook auto-posting with thread-based full text, plus the **Tropical Storm Tracker** (`/nhc`, `/nesdis`) for 30-minute tracked-storm updates with forecast cone + satellite imagery.
 
 ### [Advanced Architecture](Advanced-Architecture)
 - **[High Availability & Failover](High-Availability-&-Failover)**: Primary/Standby logic and Upstash leases.
