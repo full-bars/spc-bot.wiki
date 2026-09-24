@@ -44,7 +44,7 @@ A runtime override is also supported via the `warning_channel:tropical` state ke
 
 # Tropical Storm Tracker 🛰️
 
-In addition to auto-posting issued products, SPCBot can **track specific active cyclones** and post a status update every 30 minutes with forecast and satellite imagery.
+In addition to auto-posting issued products, SPCBot can **track specific active cyclones** and post a status update on each new NHC advisory with forecast and satellite imagery. The first update posts immediately when you subscribe; after that the bot polls every 30 minutes and posts only when NHC issues a new advisory (typically every 6 hours, plus intermediate advisories).
 
 ## Commands
 
@@ -59,7 +59,9 @@ In addition to auto-posting issued products, SPCBot can **track specific active 
 
 - **Active storm discovery**: the bot parses the NHC cyclones page (`nhc.noaa.gov/cyclones`) for the structured storm list — name, type, advisory number, max winds, pressure, position, movement, and the storm's graphics/satellite URLs — cached for 5 minutes. This avoids deriving advisory identifiers from the storm number, which does not match NHC's actual PIL numbering.
 - **Forecast cone**: each update fetches the storm's NHC graphics page (`graphics_{basin}.shtml?cone`) and uses the full-resolution `coneimage` graphic (not the small thumbnail variants).
-- **NESDIS satellite**: each update fetches the STAR floater page for the storm and downloads the requested product's latest frame from `cdn.star.nesdis.noaa.gov/FLOATER/{stormid}/{product}/...`. The cone is always the primary embed image; the satellite frame is attached alongside.
+- **NESDIS satellite**: each update fetches the STAR floater page for the storm and attaches the requested product's **animated loop** (`FloaterGIF{product}`) as a GIF. The loops are ~16 MB natively, so they're downscaled with Pillow (640px keeps all frames at ~6 MB) to fit Discord's 8 MB upload limit; if compression fails the latest static frame is used instead. The cone is always the primary embed image; the satellite loop is attached alongside.
+- **Severity headlines**: updates open with a scannable headline — `CATEGORY 5 HURRICANE`, `MAJOR HURRICANE — Category N` for cat 3+, or `Hurricane (Cat N)` — with winds and pressure bolded (e.g. `💨 **160 MPH** | 🌀 **925 MB**`).
+- **Immediate first post**: `/nhc storm` posts the storm's current status right away instead of waiting for the next loop tick.
 - **Satellite products**: `GEOCOLOR` (default), `AirMass`, `Sandwich`, `DayConvection`, `DayNightCloudMicroCombo`, `EXTENT3` (GLM lightning), and IR/visible bands `02`, `07`, `08`, `13`, `14`.
 - **Dedup**: each update posts once per advisory; the same advisory is not reposted on the next loop tick.
 - **Dissipation**: when a storm leaves the NHC active list, the bot posts a final notice and removes the subscription — but only when the NHC fetch was authoritative, so a temporary outage can't wipe subscriptions.

@@ -60,9 +60,9 @@ SPCBot uses Discord Slash Commands for all user interactions. Commands are organ
 ## 🌀 Tropical Cyclone Tracker
 | Command | Description | Parameters |
 |---|---|---|
-| `/nhc storm` | Subscribe this channel to 30-minute status updates for an active cyclone. Leave `storm` blank for a dropdown of all active storms, or use autocomplete on the storm name/ID. | `storm` (optional), `satproduct` (optional) |
+| `/nhc storm` | Subscribe this channel to status updates for an active cyclone — first post is immediate, then once per new NHC advisory. Leave `storm` blank for a dropdown of all active storms, or use autocomplete on the storm name/ID. | `storm` (optional), `satproduct` (optional) |
 | `/nhc untrack` | Stop tracking a cyclone. Leave `storm` blank for a dropdown of this channel's tracked storms. | `storm` (optional) |
 | `/nhc tracked` | List all cyclones being tracked in this channel with their last advisory. | None |
 | `/nesdis` | Set the NESDIS/STAR satellite product for the channel's tracked storms. | `product` (required), `storm` (optional) |
 
-Updates include the NHC 5-day forecast cone as the primary image plus the selected satellite product (GeoColor, Air Mass RGB, Sandwich, Day Convection, Day/Night Cloud, lightning EXTENT3, or IR/visible bands 02/07/08/13/14). See [Tropical Cyclone Auto-Posting](Tropical-Cyclone-Auto-Posting) for details.
+Updates include a severity headline (CATEGORY 5 / MAJOR HURRICANE / Cat N), bolded winds and pressure, the NHC 5-day forecast cone as the primary image, and the selected satellite product's animated loop (GeoColor, Air Mass RGB, Sandwich, Day Convection, Day/Night Cloud, lightning EXTENT3, or IR/visible bands 02/07/08/13/14) attached as a compressed GIF. See [Tropical Cyclone Auto-Posting](Tropical-Cyclone-Auto-Posting) for details.
