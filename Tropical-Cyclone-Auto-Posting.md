@@ -66,7 +66,7 @@ In addition to auto-posting issued products, SPCBot can **track specific active 
 - **Immediate first post**: `/nhc storm` posts the storm's current status right away instead of waiting for the next loop tick.
 - **Satellite products**: `GEOCOLOR` (default), `AirMass`, `Sandwich`, `DayConvection`, `DayNightCloudMicroCombo`, `EXTENT3` (GLM lightning), and IR/visible bands `02`, `07`, `08`, `13`, `14`.
 - **Dedup**: each update posts once per advisory; the same advisory is not reposted on the next loop tick.
-- **Dissipation**: when a storm leaves the NHC active list, the bot posts a final notice and removes the subscription — but only when the NHC fetch was authoritative, so a temporary outage can't wipe subscriptions.
+- **Dissipation (cross-checked)**: when a storm leaves the NHC active list, the bot posts a final notice and removes the subscription — but never off a single parse. A notice requires the storm to be missing on **two consecutive update cycles** *and* to be absent from three independent sources: the **NHC RSS feeds** (`index-at/ep/cp.xml`), the **NESDIS GOES floater index**, and **Tropical Tidbits** (`stormhtml.json`). Any source that still lists the storm rescues it immediately — third-party sources can only rescue a storm, never declare one gone. If the sources disagree or a source can't be reached, the check is logged as inconclusive and never counts toward removal. The check still requires an authoritative NHC fetch (HTTP 200), force-refetches past the 5-minute cache for fresh data, and logs a warning if a 200 response parses to zero storms — so a malformed or truncated cyclones page can no longer announce a live storm as dissipated.
 
 ## State & Routing
 
