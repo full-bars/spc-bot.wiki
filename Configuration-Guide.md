@@ -21,6 +21,12 @@ SPCBot is configured via a `.env` file in the project root. Below is a comprehen
 | `OUTLOOKS_CHANNEL_ID` | Channel for SPC outlook posts. | (Required) |
 | `TROPICAL_CHANNEL_ID` | Channel for NHC tropical cyclone products. | `DEV_CHANNEL_ID` → `HEALTH_CHANNEL_ID` → `SPC_CHANNEL_ID` |
 | `WEATHER_CHAT_CHANNEL_ID` | Channel for `/fronts` weather-chat auto-posts. | `SPC_CHANNEL_ID` |
+| `IEM_PROXY_URLS` | Comma-separated proxy URLs used **only** for IEM (`mesonet.agron.iastate.edu`) traffic. Leave empty to stay direct. | (empty) |
+| `IEM_PROXY_HOSTS` | Comma-separated hostnames that route through `IEM_PROXY_URLS`. | `mesonet.agron.iastate.edu` |
+| `IEM_DIRECT_RETRY_SECONDS` | How long a proxied session sticks before the bot automatically re-probes a direct connection. | `600` |
+| `IEM_PROXY_COOLDOWN` | Seconds a proxy that starts failing is pulled out of rotation. | `60` |
+
+IEM traffic is **direct-first**: the bot only falls back to `IEM_PROXY_URLS` when the direct attempt does not return the product, then re-probes direct automatically after `IEM_DIRECT_RETRY_SECONDS` — no restart needed once IEM unblocks you. The health probe always stays direct-only so it keeps reflecting the real direct path. See [Maintenance & Operations](Maintenance-&-Operations) for diagnosing an IEM block.
 
 ## 🔄 High Availability (Failover)
 
