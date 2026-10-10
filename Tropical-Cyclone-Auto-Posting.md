@@ -35,6 +35,24 @@ TROPICAL_CHANNEL_ID → DEV_CHANNEL_ID → HEALTH_CHANNEL_ID → SPC_CHANNEL_ID
 
 A runtime override is also supported via the `warning_channel:tropical` state key, independent of any specific slash command. The feature currently defaults to routing through this override to a dev/staging channel while under live validation — set `TROPICAL_CHANNEL_ID` (or clear the override) to route to production.
 
+### Tracker fan-out
+
+Advisory-bearing products (`TCP` Public Advisory, `TCU` Update, `TCE` Position Estimate) are also handed to the Tropical Tracker cog as they arrive, which posts the current storm state to **every channel tracking that cyclone** — not just the raw-product channel. This is what makes the tracker's updates land at issuance time: the NHC cyclones page the tracker polls lags the product feed by ~10 minutes, and hourly position updates used to be invisible entirely.
+
+The storm is identified from the product header's storm ID line (`NWS National Hurricane Center Miami FL  AL092026`) when present, falling back to a name match against the active-storm list. The PIL suffix is deliberately never used — `...AT4` only encodes the basin and a per-basin serial, which does not map onto a storm ID.
+
+## 🚨 Landfall Announcements
+
+When NHC officially reports that a cyclone has come ashore, every channel tracking it (plus the tropical product channel) receives a separate, deliberately loud announcement:
+
+- **Red embed** (`#E74C3C`), titled `🚨 LANDFALL — <name> (<storm ID>) — <place>`.
+- **NHC's own words**, quoted verbatim — the all-caps headline (when present) plus the prose sentence from the product, e.g. *"NWS Doppler Radar data indicate that Hurricane Isaias made landfall near Destin, Florida, around 830 PM CDT (0130 UTC)…"*.
+- **The numbers**: position, movement, maximum sustained winds, central pressure and issuance time from that product's summary block, with the forecast cone attached and `NHC official • <product ID>` in the footer.
+
+Detection (`utils/nhc_landfall.py`) only matches **completed-event** phrasing — `made landfall`, `makes landfall`, `making landfall`, `landfall occurred`, `crossed the coastline`, `came ashore`. Forecast language uses the base verb (`will make landfall`, `to cross the coastline`), which the phrase list omits by construction, and any sentence still carrying a future modal *before* the match (`will`, `expected`, `forecast`, `could`, `may`, `likely`, `to make…`) is rejected — so no pre-landfall advisory, watch/warning boilerplate, or plain mention of "the coastline" can fire an announcement.
+
+Announcements are deduplicated per channel per storm in state (`landfall_announced:channel:{channel}:{storm}`), so a restart, an HA failover, or a later product that repeats the same statement cannot re-announce. Landfall does **not** stop tracking — the storm keeps producing inland hazards and keeps updating until NHC retires or reclassifies it.
+
 ## ⚠️ Reliability Notes
 
 - Posting failures (e.g. missing channel permissions) are logged clearly via `utils/discord_send.py`'s `safe_send()`/`safe_create_thread()` helpers rather than blending into generic exception noise.
@@ -44,7 +62,7 @@ A runtime override is also supported via the `warning_channel:tropical` state ke
 
 # Tropical Storm Tracker 🛰️
 
-In addition to auto-posting issued products, SPCBot can **track specific active cyclones** and post a status update on each new NHC advisory with forecast and satellite imagery. The first update posts immediately when you subscribe; after that the bot polls every 30 minutes and posts only when NHC issues a new advisory (typically every 6 hours, plus intermediate advisories).
+In addition to auto-posting issued products, SPCBot can **track specific active cyclones** and post a status update on each new NHC advisory with forecast and satellite imagery. The first update posts immediately when you subscribe; after that a background loop polls every 30 minutes **and** live advisory products are pushed in as NHC issues them, so an hourly position update reaches the channel at issuance rather than up to ~10 minutes later when the cyclones page catches up.
 
 ## Commands
 
@@ -67,11 +85,12 @@ In addition to auto-posting issued products, SPCBot can **track specific active 
 - **Intensity auto-tracking**: `/nhc storm threshold:<TD|TS|H|MH>` sets a per-channel intensity floor — every active cyclone at or above it (Tropical Depression+, Tropical Storm+, Hurricane+, or Major Hurricane only) is subscribed automatically, with its current status posted immediately and on every subsequent advisory. Imagery defaults to **GeoColor** unless a `satproduct` is chosen with the same command. `threshold: Off` clears the rule and returns the channel to manual tracking; `/nhc tracked` shows the active floor. The rule is stored per channel (`tracker_thresholds:channel:{id}`) in Redis + SQLite, so it survives restarts and HA failover. Enrollment is deliberately one-way: a storm that weakens below the floor keeps updating — only dissipation (cross-checked, below) or a post-tropical transition stops tracking.
 - **Post-tropical stop**: when NHC reclassifies a tracked cyclone as `Post-Tropical Cyclone` or extratropical, the bot posts a final notice ("… is now post-tropical") and unsubscribes from that storm in that channel.
 - **Satellite products**: `GEOCOLOR` (default), `AirMass`, `Sandwich`, `DayConvection`, `DayNightCloudMicroCombo`, `EXTENT3` (GLM lightning), and IR/visible bands `02`, `07`, `08`, `13`, `14`.
-- **Dedup**: each update posts once per advisory; the same advisory is not reposted on the next loop tick.
+- **Dedup**: each update posts once per distinct advisory state — a fingerprint of position + max winds + pressure + issuance (page and product timestamps are normalized first, so `As of 830 PM CDT Fri Oct 09` and `830 PM CDT Fri Oct 09 2026` are the same state and post once, not twice). Advisory number alone is deliberately not the key: hourly `TCU` position updates carry no advisory number of their own, so keying on it swallowed every hourly update between advisories. Page-scrape posts are additionally held for **20 minutes** after any post, so the slower feed cannot re-announce what the product stream just delivered.
 - **Dissipation (cross-checked)**: when a storm leaves the NHC active list, the bot posts a final notice and removes the subscription — but never off a single parse. A notice requires the storm to be missing on **two consecutive update cycles** *and* to be absent from three independent sources: the **NHC RSS feeds** (`index-at/ep/cp.xml`), the **NESDIS GOES floater index**, and **Tropical Tidbits** (`stormhtml.json`). Any source that still lists the storm rescues it immediately — third-party sources can only rescue a storm, never declare one gone. If the sources disagree or a source can't be reached, the check is logged as inconclusive and never counts toward removal. The check still requires an authoritative NHC fetch (HTTP 200), force-refetches past the 5-minute cache for fresh data, and logs a warning if a 200 response parses to zero storms — so a malformed or truncated cyclones page can no longer announce a live storm as dissipated.
 
 ## State & Routing
 
-- Subscriptions are stored **per channel per storm** as individual state keys (`tracked_storms:channel:{channel}:{storm}`) in Redis + SQLite, so they survive restarts and HA failover and updates are race-free across instances.
+- Subscriptions are stored **per channel per storm** as individual state keys (`tracked_storms:channel:{channel}:{storm}`) in Redis + SQLite, so they survive restarts and HA failover and updates are race-free across instances. Each record also carries the post state used for dedup (`last_etn` for display, plus `fingerprint`, `last_product_id`, `last_post_at` and the chosen `sat_product`).
+- Landfall announcements are deduplicated per channel per storm under `landfall_announced:channel:{channel}:{storm}` (value = the product ID that announced it).
 - Updates are posted to the channel where `/nhc storm` was invoked (server text channels only).
 - `MANAGED_TASK_NAMES` registers the update loop with the bot's watchdog, so a stalled tracker is detected and restarted like other background loops.
