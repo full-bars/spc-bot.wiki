@@ -8,7 +8,7 @@ SPCBot uses Discord Slash Commands for all user interactions. Commands are organ
 | `/spc1` | Get latest Day 1 Convective Outlook images. | `fresh`: Bypass cache |
 | `/spc2` | Get latest Day 2 Convective Outlook images. | `fresh`: Bypass cache |
 | `/spc3` | Get latest Day 3 Convective Outlook images. | `fresh`: Bypass cache |
-| `/spc48` | Get Day 4-8 Convective Probability images. | None |
+| `/spc48` | Get latest Day 4-8 Convective Probability images. SPC issues SWOD48 twice daily (`0900/1000 UTC` + `2130 UTC`). | None |
 | `/md` | Show a paginated view of all active Mesoscale Discussions. | None |
 
 ## 🚨 Watches & Tornadoes

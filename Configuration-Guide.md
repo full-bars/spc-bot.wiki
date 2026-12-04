@@ -56,6 +56,18 @@ The bot automatically cleans up cached files to prevent disk space exhaustion:
 
 To customize the cache TTL, modify the `DEFAULT_TTL_SECONDS` constant in `utils/cache_utils.py` (currently `7 * 24 * 3600` seconds).
 
+## 🤖 AI & Summaries
+
+| Variable | Description | Default |
+|---|---|---|
+| `GEMINI_API_KEY` | Optional Gemini API key used as an AI safety-net fallback. | (empty) |
+| `GEMINI_MODEL` | Gemini model tried first. | `gemini-3.1-flash-lite` |
+| `GEMINI_FALLBACK_MODEL` | Optional second Gemini model tried if `GEMINI_MODEL` fails; each model has its own circuit breaker. | (empty) |
+| `AI_API_KEY` | Optional OpenAI-compatible API key. Alias: `ZENPROXY_API_KEY`. | (empty) |
+| `AI_BASE_URL` | OpenAI-compatible base URL; required to use `AI_MODEL`. | (empty) |
+| `AI_MODEL` | First OpenAI-compatible chat model tried. | (empty) |
+| `AI_FALLBACK_MODEL` | Optional secondary OpenAI-compatible model tried before Gemini. | (empty) |
+
 ## 🧪 Science & Thresholds
 
 | Variable | Description | Default |
