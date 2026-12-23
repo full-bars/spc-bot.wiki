@@ -44,7 +44,7 @@ SPCBot uses Discord Slash Commands for all user interactions. Commands are organ
 | `/download` | Request raw Level 2 Radar data from NOAA S3. | `site`, `time`, `count` |
 | `/downloaderstatus` | Check AWS downloader and S3 latency. | None |
 | `/radarhistory` | Generate an animated historical radar reflectivity loop for any location and time. | `location`, `date`, `time`, `timezone`, `frames`, `interval` |
-| `/radar` | Get a live NEXRAD radar loop for a site, with mesocyclone/TVS rotation and PTDS debris-signature detection. | `site`, `product`, `frames`, `zoom`, `show_rotation` |
+| `/radar` | Get a live NEXRAD radar loop for a site, with mesocyclone/TVS rotation and an experimental PTDS debris signature index (0 to 100, not a probability). | `site`, `product`, `frames`, `zoom`, `show_rotation` |
 | `/status` | View real-time bot health and connectivity. | None |
 | `/taskmgr` | Monitor background loops (Owner-only). | None |
 | `/logs` | View a live-streaming console log (Owner-only). | None |
@@ -55,7 +55,7 @@ SPCBot uses Discord Slash Commands for all user interactions. Commands are organ
 |---|---|---|
 | `/enablewarnings` | Route a warning type (TOR/SVR/FFW/SPS) to a specific channel (requires Manage Server). | Interactive |
 | `/disablewarnings` | Stop posting a warning type and revert to default routing (requires Manage Server). | Interactive |
-| `/displaysetup` | Show the current warning channel routing configuration. | None |
+| `/displaysetup` | Show every posting destination with its channel, its enabled state and any missing permission. | None |
 
 ## 🌀 Tropical Cyclone Tracker
 | Command | Description | Parameters |
